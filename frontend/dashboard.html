@@ -3,118 +3,235 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inspection Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css" />
-  <style>
-    .app { max-width: 640px; }
-  </style>
+  <title>Analytics Dashboard · OptiQC WMS</title>
+  <meta name="description" content="Enterprise quality analytics, heatmaps, trends, station status, and filterable inspection audit table." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/tokens.css" />
+  <link rel="stylesheet" href="/static/components.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="app-header">
-      <div>
-        <h1>Inspection Dashboard</h1>
-        <div class="subtitle">History &amp; statistics</div>
-      </div>
-    </header>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
 
-    <div class="dashboard-nav">
-      <a href="/">Inspect</a>
-      <a href="/monitor">Monitor</a>
+  <div class="app-shell" id="appShell">
+    <div class="app-main">
+      <main class="page-content" id="mainContent">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Analytics dashboard</h1>
+            <p class="page-subtitle">Warehouse quality KPIs, trend analysis, activity heatmap, and exportable audit log.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-sm" id="exportCsvBtn" href="/export/csv">Export CSV</a>
+            <a class="btn btn-sm btn-primary" id="exportPdfBtn" href="/export/pdf">Export PDF</a>
+          </div>
+        </div>
+
+        <div id="dashErrorWrap" style="margin-bottom:16px" hidden></div>
+
+        <!-- Animated KPI Row -->
+        <section class="kpi-grid anim-enter" aria-label="Key quality indicators">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total inspected</span><span class="kpi-icon accent" data-icon="activity"></span></div>
+            <div class="kpi-value" id="statTotal">—</div>
+            <span class="kpi-meta">All logged runs</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Passed</span><span class="kpi-icon pass" data-icon="check"></span></div>
+            <div class="kpi-value pass" id="statPass">—</div>
+            <span class="kpi-meta" id="statPassShare">—</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Failed</span><span class="kpi-icon fail" data-icon="warn"></span></div>
+            <div class="kpi-value fail" id="statFail">—</div>
+            <span class="kpi-meta">Flagged for action</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Defect rate</span><span class="kpi-icon" data-icon="shield"></span></div>
+            <div class="kpi-value" id="statRate">—</div>
+            <span class="kpi-meta">Fail / total ratio</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Top product</span><span class="kpi-icon accent" data-icon="box"></span></div>
+            <div class="kpi-value text-val" id="statTopObject">—</div>
+            <span class="kpi-meta">Most frequently seen</span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Avg confidence</span><span class="kpi-icon" data-icon="capture"></span></div>
+            <div class="kpi-value" id="statAvgConf">—</div>
+            <span class="kpi-meta" id="statCommonMeta">Across defects</span>
+          </div>
+        </section>
+
+        <!-- Analytics Visualization Grid -->
+        <section class="analytics-grid" aria-label="Charts and station overview">
+          <article class="card col-8 anim-enter">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Inspection trend</h2>
+                <p class="card-subtitle">Pass vs fail counts bucketed by time window.</p>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:var(--pass)"></span>Pass</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--fail)"></span>Fail</span>
+              </div>
+            </div>
+            <div id="trendChartWrap" class="anim-mask-reveal">
+              <div class="skeleton skel-block" style="height:180px"></div>
+            </div>
+          </article>
+
+          <article class="card col-4 anim-enter">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Warehouse overview</h2>
+                <p class="card-subtitle">Active stations and loaded AI models.</p>
+              </div>
+            </div>
+            <div class="model-grid" id="warehouseOverview" style="grid-template-columns:1fr">
+              <div class="skeleton skel-block" style="height:54px"></div>
+              <div class="skeleton skel-block" style="height:54px"></div>
+            </div>
+          </article>
+
+          <article class="card col-4 anim-enter">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Severity breakdown</h2>
+                <p class="card-subtitle">Distribution of flagged defect severity.</p>
+              </div>
+            </div>
+            <div class="bar-chart" id="severityChart">
+              <div class="skeleton skel-block" style="height:96px"></div>
+            </div>
+          </article>
+
+          <article class="card col-4 anim-enter">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Detected products</h2>
+                <p class="card-subtitle">Click a bar to filter the table below.</p>
+              </div>
+            </div>
+            <div class="bar-chart" id="objectChart">
+              <div class="skeleton skel-block" style="height:96px"></div>
+            </div>
+          </article>
+
+          <article class="card col-4 anim-enter">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Defect classes</h2>
+                <p class="card-subtitle">Click a bar to filter the table below.</p>
+              </div>
+            </div>
+            <div class="bar-chart" id="defectChart">
+              <div class="skeleton skel-block" style="height:96px"></div>
+            </div>
+          </article>
+
+          <article class="card col-12 anim-enter">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Inspection activity heatmap</h2>
+                <p class="card-subtitle">Live volume by day of week and hour (from last 500 records).</p>
+              </div>
+              <div class="chart-legend">
+                <span class="mono" style="font-size:0.68rem;color:var(--text-muted)">Less</span>
+                <span class="hm-cell" style="width:12px;height:12px" data-level="0"></span>
+                <span class="hm-cell" style="width:12px;height:12px" data-level="1"></span>
+                <span class="hm-cell" style="width:12px;height:12px" data-level="2"></span>
+                <span class="hm-cell" style="width:12px;height:12px" data-level="3"></span>
+                <span class="hm-cell" style="width:12px;height:12px" data-level="4"></span>
+                <span class="mono" style="font-size:0.68rem;color:var(--text-muted)">More</span>
+              </div>
+            </div>
+            <div class="heatmap-wrap" id="heatmapWrap">
+              <div class="skeleton skel-block" style="height:140px"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Enterprise Audit Table -->
+        <section class="card anim-enter" aria-label="Inspection history table">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Inspection audit log</h2>
+              <p class="card-subtitle">Search, filter, resize columns, expand rows inline, or export selected records.</p>
+            </div>
+            <span class="badge badge-neutral mono" id="tableCountBadge">0 rows</span>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="table-toolbar-group" style="flex:1">
+              <div class="search-box">
+                <span id="searchIconWrap"></span>
+                <input class="field-input" type="search" id="tableSearch" placeholder="Search SKU, defect, product, or disposition (/)" aria-label="Search inspections" />
+              </div>
+              <div class="filter-chips" id="filterChips" role="group" aria-label="Quick filters">
+                <button class="chip active" type="button" data-filter="all">All</button>
+                <button class="chip" type="button" data-filter="pass">PASS</button>
+                <button class="chip" type="button" data-filter="fail">FAIL</button>
+                <button class="chip" type="button" data-filter="combined">Combined</button>
+                <button class="chip" type="button" data-filter="objects">Product</button>
+                <button class="chip" type="button" data-filter="rust">Rust</button>
+                <button class="chip" type="button" data-filter="defects">Steel</button>
+              </div>
+            </div>
+
+            <div class="table-toolbar-group">
+              <label for="pageSizeSelect" class="sr-only">Rows per page</label>
+              <select class="field-select" id="pageSizeSelect" style="width:auto;min-height:34px;font-size:0.78rem">
+                <option value="10">10 / page</option>
+                <option value="25" selected>25 / page</option>
+                <option value="50">50 / page</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bulk-bar" id="bulkBar" role="region" aria-label="Bulk actions">
+            <span><strong id="selectedCount">0</strong> row(s) selected</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-sm" type="button" id="clearSelectionBtn">Clear</button>
+              <button class="btn btn-sm btn-primary" type="button" id="exportSelectedBtn">Export selected CSV</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="ent-table" id="auditTable">
+              <thead>
+                <tr>
+                  <th style="width:40px"><input type="checkbox" id="selectAllCheckbox" aria-label="Select all visible rows" /></th>
+                  <th style="width:36px" aria-label="Expand row"></th>
+                  <th class="sortable" data-sort="timestamp" style="width:162px"><span class="th-inner">Timestamp</span><span class="col-resizer"></span></th>
+                  <th class="sortable" data-sort="mode" style="width:94px"><span class="th-inner">Mode</span><span class="col-resizer"></span></th>
+                  <th class="sortable" data-sort="sku" style="width:116px"><span class="th-inner">SKU / LPN</span><span class="col-resizer"></span></th>
+                  <th class="sortable" data-sort="status" style="width:84px"><span class="th-inner">Status</span><span class="col-resizer"></span></th>
+                  <th class="sortable" data-sort="disposition" style="width:142px"><span class="th-inner">Disposition</span><span class="col-resizer"></span></th>
+                  <th class="sortable" data-sort="primary_object" style="width:118px"><span class="th-inner">Product</span><span class="col-resizer"></span></th>
+                  <th class="sortable" data-sort="primary_defect" style="width:136px"><span class="th-inner">Primary defect</span><span class="col-resizer"></span></th>
+                  <th class="sortable" data-sort="primary_confidence" style="width:90px"><span class="th-inner">Conf %</span></th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody">
+                <tr><td colspan="10"><div class="skeleton skel-block" style="height:120px;margin:8px"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination" id="tablePagination">
+            <span id="pageInfo">—</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-sm" type="button" id="prevPageBtn" disabled>Previous</button>
+              <button class="btn btn-sm" type="button" id="nextPageBtn" disabled>Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-
-    <section>
-      <p class="section-label">SUMMARY</p>
-      <div class="stat-grid" id="statGrid">
-        <div class="stat-tile">
-          <div class="stat-label">TOTAL INSPECTED</div>
-          <div class="stat-value" id="statTotal">&mdash;</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-label">PASS</div>
-          <div class="stat-value pass" id="statPass">&mdash;</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-label">FAIL</div>
-          <div class="stat-value fail" id="statFail">&mdash;</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-label">DEFECT RATE</div>
-          <div class="stat-value" id="statRate">&mdash;</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-label">MOST COMMON DEFECT</div>
-          <div class="stat-value small" id="statCommon">&mdash;</div>
-        </div>
-        <div class="stat-tile">
-          <div class="stat-label">AVG CONFIDENCE</div>
-          <div class="stat-value" id="statAvgConf">&mdash;</div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">INSPECTION TREND</p>
-      <div class="result-card">
-        <div class="trend-legend">
-          <span class="legend-item"><span class="legend-dot pass"></span>Pass</span>
-          <span class="legend-item"><span class="legend-dot fail"></span>Fail</span>
-        </div>
-        <div id="trendChartWrap">
-          <div class="result-empty">Not enough data yet.</div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">PASS VS FAIL</p>
-      <div class="result-card">
-        <div class="bar-chart" id="passFailChart"></div>
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">SEVERITY BREAKDOWN</p>
-      <div class="result-card">
-        <div class="bar-chart" id="severityChart"></div>
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">DEFECT TYPE DISTRIBUTION</p>
-      <div class="result-card">
-        <div class="bar-chart" id="defectChart">
-          <div class="result-empty">No defects logged yet.</div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">RECENT INSPECTIONS</p>
-      <div class="result-card">
-        <div class="history-list" id="historyList">
-          <div class="result-empty">No inspections yet.</div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">EXPORT REPORT</p>
-      <div class="controls">
-        <a class="btn full" href="/export/csv">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M12 4 8 8M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          Export CSV
-        </a>
-        <a class="btn full" href="/export/pdf">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M12 4 8 8M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          Export PDF
-        </a>
-      </div>
-    </section>
   </div>
 
+  <script src="/static/ui.js"></script>
   <script src="/static/dashboard.js"></script>
 </body>
 </html>

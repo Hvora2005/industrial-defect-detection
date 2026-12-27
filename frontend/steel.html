@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steel Inspection · OptiQC WMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/tokens.css" />
+  <link rel="stylesheet" href="/static/components.css" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div class="app-shell" id="appShell">
+    <div class="app-main">
+      <main class="page-content" id="mainContent">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Steel inspection</h1>
+            <p class="page-subtitle">Detect &amp; track plates, coils, sheets, rods, pipes, billets, and bars with ROI filtering.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label class="btn btn-sm btn-primary" for="steelUploadInput">Detect steel image</label>
+            <input type="file" id="steelUploadInput" accept="image/*" class="sr-only" />
+            <a class="btn btn-sm" href="/api/v1/steel/export/csv">Export steel CSV</a>
+          </div>
+        </div>
+
+        <section class="kpi-grid anim-enter">
+          <div class="kpi-card"><span class="kpi-label">Steel count</span><div class="kpi-value" id="sTotal">—</div><span class="kpi-meta">Total tracked steel</span></div>
+          <div class="kpi-card"><span class="kpi-label">Active steel items</span><div class="kpi-value" id="sActive">—</div><span class="kpi-meta">In line / pending</span></div>
+          <div class="kpi-card"><span class="kpi-label">Completed inspection</span><div class="kpi-value pass" id="sDone">—</div><span class="kpi-meta">Passed / failed</span></div>
+          <div class="kpi-card"><span class="kpi-label">Pending inspection</span><div class="kpi-value" id="sPending">—</div><span class="kpi-meta">Awaiting defect scan</span></div>
+        </section>
+
+        <section class="analytics-grid">
+          <article class="card col-6 anim-enter">
+            <div class="card-header"><h2 class="card-title">Steel type distribution</h2></div>
+            <div class="bar-chart" id="steelTypeChart"></div>
+          </article>
+          <article class="card col-6 anim-enter">
+            <div class="card-header"><h2 class="card-title">Recent steel timeline</h2></div>
+            <div class="timeline" id="steelTimeline"></div>
+          </article>
+        </section>
+
+        <section class="card anim-enter">
+          <div class="card-header">
+            <div><h2 class="card-title">Steel products log</h2><p class="card-subtitle">Estimated dimensions (mm), surface area, orientation, and linked camera.</p></div>
+            <input class="field-input" id="steelSearch" type="search" placeholder="Search Steel ID or type" style="max-width:240px" />
+          </div>
+          <div class="table-scroll">
+            <table class="ent-table" style="min-width:780px">
+              <thead><tr><th>Steel ID</th><th>Type</th><th>W × H (mm)</th><th>Area (mm²)</th><th>Angle</th><th>Conf %</th><th>Camera</th><th>Status</th></tr></thead>
+              <tbody id="steelBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/static/ui.js"></script>
+  <script src="/static/steel.js"></script>
+</body>
+</html>

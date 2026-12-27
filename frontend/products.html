@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products &amp; Batches · OptiQC WMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/tokens.css" />
+  <link rel="stylesheet" href="/static/components.css" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div class="app-shell" id="appShell">
+    <div class="app-main">
+      <main class="page-content" id="mainContent">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Products &amp; batches</h1>
+            <p class="page-subtitle">Unique Product ID tracking, category assignment, batch completion, and WMS barcode lookup.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-sm" href="/api/v1/products/export/csv">Export products CSV</a>
+          </div>
+        </div>
+
+        <section class="kpi-grid anim-enter" aria-label="Product statistics">
+          <div class="kpi-card"><span class="kpi-label">Total products</span><div class="kpi-value" id="pTotal">—</div><span class="kpi-meta">Tracked records</span></div>
+          <div class="kpi-card"><span class="kpi-label">Products today</span><div class="kpi-value" id="pToday">—</div><span class="kpi-meta">UTC current day</span></div>
+          <div class="kpi-card"><span class="kpi-label">Active products</span><div class="kpi-value pass" id="pActive">—</div><span class="kpi-meta">In facility</span></div>
+          <div class="kpi-card"><span class="kpi-label">Under inspection</span><div class="kpi-value" id="pPending">—</div><span class="kpi-meta">Pending / review</span></div>
+        </section>
+
+        <section class="analytics-grid">
+          <article class="card col-6 anim-enter">
+            <div class="card-header"><h2 class="card-title">Create batch</h2><span class="badge badge-neutral">Batch Mgmt</span></div>
+            <form id="batchForm" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="field" style="grid-column:1 / -1">
+                <label class="field-label" for="batchName">Batch name</label>
+                <input class="field-input" id="batchName" required placeholder="e.g. Q4 Steel Strip Coil Run" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="batchCategory">Category</label>
+                <select class="field-select" id="batchCategory">
+                  <option value="steel">Steel</option>
+                  <option value="plastic">Plastic</option>
+                  <option value="pcb">PCB</option>
+                  <option value="automotive_parts">Automotive Parts</option>
+                  <option value="bottles">Bottles</option>
+                  <option value="packaging">Packaging</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="batchTarget">Target qty</label>
+                <input class="field-input mono" id="batchTarget" type="number" min="1" value="100" />
+              </div>
+              <div style="grid-column:1 / -1">
+                <button class="btn btn-primary" type="submit">Create batch</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card col-6 anim-enter">
+            <div class="card-header"><h2 class="card-title">Barcode / Product lookup</h2><span class="badge badge-neutral">WMS</span></div>
+            <form id="barcodeForm" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+              <div class="field" style="flex:1;min-width:180px">
+                <label class="field-label" for="barcodeInput">Scan barcode or Product ID</label>
+                <input class="field-input mono" id="barcodeInput" placeholder="e.g. PRD-20261225-A1B2C3" />
+              </div>
+              <button class="btn btn-primary" type="submit">Lookup</button>
+            </form>
+            <div id="barcodeResult" style="margin-top:12px"></div>
+          </article>
+        </section>
+
+        <section class="card anim-enter" style="margin-bottom:18px">
+          <div class="card-header">
+            <div><h2 class="card-title">Batches</h2><p class="card-subtitle">Monitor batch completion and export batch reports.</p></div>
+          </div>
+          <div class="table-scroll">
+            <table class="ent-table" style="min-width:680px">
+              <thead><tr><th>Batch Code</th><th>Name</th><th>Category</th><th>Qty / Target</th><th>Pass / Fail</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="batchesBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card anim-enter">
+          <div class="card-header">
+            <div><h2 class="card-title">Tracked products</h2><p class="card-subtitle">Search, view timeline history, or delete records.</p></div>
+            <div class="search-box" style="max-width:260px">
+              <input class="field-input" id="productSearch" type="search" placeholder="Search ID, label, barcode" style="padding-left:12px" />
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="ent-table" style="min-width:780px">
+              <thead><tr><th>Product ID</th><th>Category</th><th>Label</th><th>Camera</th><th>Conf %</th><th>Status</th><th>WMS State</th><th>Actions</th></tr></thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+          <div id="productTimelineBox" style="margin-top:14px"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/static/ui.js"></script>
+  <script src="/static/products.js"></script>
+</body>
+</html>

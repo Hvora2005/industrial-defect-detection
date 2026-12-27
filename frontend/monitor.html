@@ -3,49 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inspection Console</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css" />
-  <style>
-    .app { max-width: 640px; }
-    .result-image { max-height: 60vh; object-fit: contain; background: var(--surface-2); }
-    .last-update { font-size: 0.7rem; color: var(--text-muted); text-align: right; margin-top: 6px; }
-  </style>
+  <title>Live Monitor · OptiQC WMS</title>
+  <meta name="description" content="Real-time supervisor monitoring console mirroring phone inspection stations over WebSocket." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/tokens.css" />
+  <link rel="stylesheet" href="/static/components.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="app-header">
-      <div>
-        <h1>Inspection Console</h1>
-        <div class="subtitle">Laptop monitor &middot; live feed from phone camera</div>
-      </div>
-      <div class="status-pill offline" id="statusPill">
-        <span class="status-dot"></span>
-        <span id="statusText">CONNECTING</span>
-      </div>
-    </header>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
 
-    <div class="station-strip">
-      <span>STATION: <strong>LINE-01 / PHONE-CAM</strong></span>
-      <span>RECEIVED: <strong id="inspectionCount">0</strong></span>
+  <div class="app-shell" id="appShell">
+    <div class="app-main">
+      <main class="page-content" id="mainContent">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Live monitor console</h1>
+            <p class="page-subtitle">Real-time mirror of incoming phone inspections over local WebSocket.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="badge badge-neutral mono">RECEIVED: <strong id="receivedCount">0</strong></span>
+            <a class="btn btn-sm" href="/dashboard">Analytics dashboard</a>
+          </div>
+        </div>
+
+        <div class="inspect-layout">
+          <section class="card anim-enter" id="monitorCard" aria-label="Live inspection feed">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Latest inspection frame</h2>
+                <p class="card-subtitle" id="lastUpdate">Waiting for the next frame from phone station.</p>
+              </div>
+              <span id="monitorDispBadge"></span>
+            </div>
+            <div id="monitorBody"></div>
+          </section>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <section class="card anim-enter" aria-label="Station and model status">
+              <div class="card-header" style="margin-bottom:10px">
+                <div>
+                  <h2 class="card-title">Station status</h2>
+                  <p class="card-subtitle">Active AI pipelines loaded in backend memory.</p>
+                </div>
+              </div>
+              <div class="model-grid" id="stationModels">
+                <div class="skeleton skel-block" style="height:64px"></div>
+                <div class="skeleton skel-block" style="height:64px"></div>
+              </div>
+            </section>
+
+            <section class="card anim-enter" aria-label="Live production timeline">
+              <div class="card-header" style="margin-bottom:10px">
+                <div>
+                  <h2 class="card-title">Production timeline</h2>
+                  <p class="card-subtitle">Streaming log of recent inspection events.</p>
+                </div>
+              </div>
+              <div class="timeline" id="monitorTimeline"></div>
+            </section>
+          </div>
+        </div>
+      </main>
     </div>
-
-    <div class="dashboard-nav">
-      <a href="/dashboard">Dashboard</a>
-    </div>
-
-    <section>
-      <p class="section-label">LATEST FRAME &amp; RESULT</p>
-      <div class="result-card" id="resultCard">
-        <div class="result-empty" id="resultEmpty">Waiting for the phone to capture and send a frame&hellip;</div>
-      </div>
-      <div class="last-update" id="lastUpdate"></div>
-    </section>
-
-    <p class="hint">This page updates automatically over a local WebSocket. Leave it open on the laptop while inspecting from the phone.</p>
   </div>
 
+  <script src="/static/ui.js"></script>
   <script src="/static/monitor.js"></script>
 </body>
 </html>

@@ -2,96 +2,152 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>AI Industrial Inspection</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inspection Station · OptiQC WMS</title>
+  <meta name="description" content="Enterprise mobile and workstation visual quality inspection for products, rust, and steel surface defects." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/tokens.css" />
+  <link rel="stylesheet" href="/static/components.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="app-header">
-      <div>
-        <h1>AI Industrial Inspection</h1>
-        <div class="subtitle">Vision-based defect detection</div>
-      </div>
-      <div class="status-pill offline" id="statusPill">
-        <span class="status-dot"></span>
-        <span id="statusText">CONNECTING</span>
-      </div>
-    </header>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
 
-    <div class="station-strip">
-      <span>STATION: <strong>LINE-01 / PHONE-CAM</strong></span>
-      <span>INSPECTED: <strong id="inspectionCount">0</strong></span>
+  <div class="app-shell" id="appShell">
+    <div class="app-main">
+      <main class="page-content" id="mainContent">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Inspection station</h1>
+            <p class="page-subtitle">Capture products or surface close-ups for instant pass/fail classification and WMS disposition.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="badge badge-neutral mono">SESSION: <strong id="inspectionCount">0</strong></span>
+            <a class="btn btn-sm" href="/monitor">Open live monitor</a>
+          </div>
+        </div>
+
+        <div class="inspect-layout">
+          <!-- Left: Profile + Camera Stage + Primary Controls -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <section class="card anim-enter" aria-label="Inspection profile">
+              <div class="card-header" style="margin-bottom:10px">
+                <div>
+                  <h2 class="card-title">Inspection profile</h2>
+                  <p class="card-subtitle" id="modeHint">Detects products with YOLO11m first, then inspects surface defects only inside the product box.</p>
+                </div>
+              </div>
+
+              <div class="segmented" role="tablist" aria-label="Detection mode">
+                <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-mode="combined">Combined</button>
+                <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="objects">Product</button>
+                <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="rust">Rust / Metal</button>
+                <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="defects">Steel Defect</button>
+              </div>
+
+              <div style="margin-top:14px">
+                <div class="field">
+                  <label class="field-label" for="skuInput">
+                    <span>SKU / LPN / PO Reference</span>
+                    <span class="mono" id="draftBadge" style="font-size:0.68rem;color:var(--text-muted);font-weight:400">Draft auto-saved</span>
+                  </label>
+                  <input class="field-input mono" type="text" id="skuInput" placeholder="e.g. SKU-4092 or LPN-88412" maxlength="40" autocomplete="off" aria-describedby="skuHint skuError" />
+                  <span class="field-hint" id="skuHint">Optional. Links each inspection to your warehouse record and exports.</span>
+                  <span class="field-error" id="skuError" role="alert" hidden></span>
+                </div>
+              </div>
+
+              <div class="disclosure">
+                <button class="disclosure-trigger" type="button" id="advancedToggle" aria-expanded="false" aria-controls="advancedPanel">
+                  <span>Advanced detection settings</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="disclosure-panel" id="advancedPanel">
+                  <div style="padding-top:12px">
+                    <div class="field">
+                      <label class="field-label" for="confSlider">
+                        <span>Minimum confidence threshold</span>
+                        <span class="mono" id="confValue" style="color:var(--accent)">35%</span>
+                      </label>
+                      <input class="range-input" type="range" id="confSlider" min="15" max="80" step="5" value="35" />
+                      <span class="field-hint">Higher values cut false positives; lower values catch faint surface flaws.</span>
+                    </div>
+                    <div class="model-grid" id="activeModelSummary" style="margin-top:12px"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card anim-enter" aria-label="Camera capture stage">
+              <div class="camera-stage" id="cameraStage">
+                <div class="empty-state" id="cameraPlaceholder">
+                  <div class="empty-illustration">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-1.8a1 1 0 0 1 .83-.45h5a1 1 0 0 1 .83.45L16.5 6H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.4"/></svg>
+                  </div>
+                  <h3 class="empty-title">Camera inactive</h3>
+                  <p class="empty-body">Start your device camera for live capture, or upload an image file for immediate analysis.</p>
+                </div>
+
+                <video id="video" autoplay playsinline muted aria-label="Live camera preview"></video>
+                <img id="frozenFrame" class="stage-image" alt="Most recently captured frame" />
+
+                <div class="viewfinder" id="viewfinder" aria-hidden="true">
+                  <div class="corner tl"></div>
+                  <div class="corner tr"></div>
+                  <div class="corner bl"></div>
+                  <div class="corner br"></div>
+                </div>
+
+                <div class="stage-overlay-top" id="stageOverlay" hidden>
+                  <span class="stage-chip"><span class="dot-rec"></span><span id="stageModeLabel">LIVE</span></span>
+                  <span class="stage-chip" id="stageFpsLabel">LAN</span>
+                </div>
+
+                <div class="stage-progress" id="processingBanner" role="status" aria-live="polite">
+                  <span>Analyzing frame with AI pipeline&hellip;</span>
+                </div>
+              </div>
+
+              <div class="camera-actions">
+                <button class="btn btn-lg" type="button" id="startBtn">Start camera</button>
+                <button class="btn btn-lg btn-danger" type="button" id="stopBtn" disabled>Stop camera</button>
+                <button class="btn btn-lg btn-primary span-2" type="button" id="captureBtn" disabled>Capture &amp; inspect</button>
+                <button class="btn" type="button" id="liveModeBtn" disabled>Live mode: Off</button>
+                <label class="btn" id="uploadLabel" for="uploadInput">Upload image</label>
+                <input type="file" id="uploadInput" accept="image/*" class="sr-only" />
+              </div>
+            </section>
+          </div>
+
+          <!-- Right: Staged Result Panel + Session Activity -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <section class="card anim-enter" id="resultCardWrap" aria-label="Latest inspection result">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Inspection result</h2>
+                  <p class="card-subtitle">Click annotated image to zoom in on detected regions.</p>
+                </div>
+                <span id="resultHeaderBadge"></span>
+              </div>
+              <div id="resultBody"></div>
+            </section>
+
+            <section class="card anim-enter" aria-label="Recent session timeline">
+              <div class="card-header" style="margin-bottom:10px">
+                <div>
+                  <h2 class="card-title">Session log</h2>
+                  <p class="card-subtitle">Latest checks submitted from this browser.</p>
+                </div>
+              </div>
+              <div class="timeline" id="sessionTimeline"></div>
+            </section>
+          </div>
+        </div>
+      </main>
     </div>
-
-    <div class="dashboard-nav">
-      <a href="/dashboard">Dashboard</a>
-    </div>
-
-    <section>
-      <p class="section-label">CAMERA FEED</p>
-      <div class="camera-frame" id="cameraFrame">
-        <div class="camera-placeholder" id="cameraPlaceholder">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.9-1.5A1 1 0 0 1 9.8 3h4.4a1 1 0 0 1 .86.5l.9 1.5a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/>
-            <circle cx="12" cy="13" r="3.2"/>
-          </svg>
-          <p>Camera is off. Start the camera to begin live inspection, or upload a photo below.</p>
-        </div>
-        <video id="video" autoplay playsinline muted></video>
-        <img id="frozenFrame" class="frozen-frame" alt="Captured frame" />
-        <div class="viewfinder" id="viewfinder">
-          <div class="corner tl"></div>
-          <div class="corner tr"></div>
-          <div class="corner bl"></div>
-          <div class="corner br"></div>
-        </div>
-        <div class="rec-indicator" id="recIndicator">
-          <span class="dot"></span>
-          <span>LIVE</span>
-        </div>
-        <div class="processing-banner" id="processingBanner">
-          <span>ANALYZING FRAME&hellip;</span>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button class="btn" id="startBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.9-1.5A1 1 0 0 1 9.8 3h4.4a1 1 0 0 1 .86.5l.9 1.5a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.2"/></svg>
-          Start Camera
-        </button>
-        <button class="btn danger" id="stopBtn" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-          Stop Camera
-        </button>
-        <button class="btn primary full" id="captureBtn" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>
-          Capture &amp; Inspect
-        </button>
-        <button class="btn full" id="liveModeBtn" disabled>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
-          Live Mode: OFF
-        </button>
-        <label class="btn full" id="uploadLabel" for="uploadInput">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M12 4 8 8M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          Upload Image
-        </label>
-        <input type="file" id="uploadInput" accept="image/*" />
-      </div>
-    </section>
-
-    <section>
-      <p class="section-label">INSPECTION RESULT</p>
-      <div class="result-card" id="resultCard">
-        <div class="result-empty" id="resultEmpty">No inspection run yet. Capture or upload a product image to begin.</div>
-      </div>
-    </section>
-
-    <p class="hint">Runs entirely on your local network. No image leaves this Wi-Fi connection.</p>
   </div>
 
+  <script src="/static/ui.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

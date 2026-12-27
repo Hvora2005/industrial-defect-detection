@@ -1,0 +1,185 @@
+/* ============================================================================
+   OptiQC Enterprise Design Tokens
+   Professional neutral Grey & White default (Oracle Fusion / SAP Fiori style)
+   Optional Dark theme preserved via toggle ([data-theme="dark"])
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand Accent — restrained corporate graphite-slate + crisp steel blue */
+  --accent: #334155;
+  --accent-hover: #1e293b;
+  --accent-active: #0f172a;
+  --accent-soft: #eef2f6;
+  --accent-border: #cbd5e1;
+  --accent-ink: #ffffff;
+
+  /* Interactive highlight (links/focus/active indicator) */
+  --highlight: #2563eb;
+  --highlight-soft: rgba(37, 99, 235, 0.09);
+
+  /* Surfaces — professional crisp grey & white */
+  --bg: #f3f4f6;
+  --bg-subtle: #ebedf0;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-sunken: #f8f9fa;
+  --surface-hover: rgba(15, 23, 42, 0.045);
+  --surface-active: rgba(15, 23, 42, 0.085);
+  --backdrop: rgba(15, 23, 42, 0.44);
+
+  /* Borders & dividers */
+  --border: #dfe3e8;
+  --border-subtle: #eceff2;
+  --border-strong: #c4cbd4;
+
+  /* Typography colors — WCAG AA verified against #fff and #f3f4f6 */
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #596575;
+  --text-inverse: #ffffff;
+
+  /* Semantic QC status colors (reserved strictly for inspection outcomes) */
+  --pass: #047857;
+  --pass-soft: #ecfdf5;
+  --pass-border: #a7f3d0;
+  --pass-ink: #ffffff;
+
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-border: #fde68a;
+  --warn-ink: #ffffff;
+
+  --fail: #b91c1c;
+  --fail-soft: #fef2f2;
+  --fail-border: #fecaca;
+  --fail-ink: #ffffff;
+
+  /* Heatmap ramp (neutral corporate grey -> graphite) */
+  --heat-0: #ebedf0;
+  --heat-1: #cbd5e1;
+  --heat-2: #94a3b8;
+  --heat-3: #475569;
+  --heat-4: #1e293b;
+
+  /* Subtle enterprise elevation shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 18px 36px rgba(15, 23, 42, 0.13);
+  --shadow-focus: 0 0 0 3px rgba(51, 65, 85, 0.22);
+
+  /* Typography */
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radius scale */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-pill: 999px;
+
+  /* Spacing & Layout */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 72px;
+  --topbar-h: 58px;
+  --container-max: 1440px;
+
+  /* Z-index scale */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-topbar: 40;
+  --z-sidebar: 50;
+  --z-drawer: 70;
+  --z-modal: 90;
+  --z-toast: 110;
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 300ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Optional Dark Theme (neutral charcoal grey) */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --accent: #e5e7eb;
+  --accent-hover: #f9fafb;
+  --accent-active: #d1d5db;
+  --accent-soft: rgba(229, 231, 235, 0.10);
+  --accent-border: rgba(229, 231, 235, 0.26);
+  --accent-ink: #111827;
+
+  --highlight: #60a5fa;
+  --highlight-soft: rgba(96, 165, 250, 0.14);
+
+  --bg: #111317;
+  --bg-subtle: #16191f;
+  --surface: #1b1f26;
+  --surface-elevated: #21262e;
+  --surface-sunken: #14171c;
+  --surface-hover: rgba(255, 255, 255, 0.055);
+  --surface-active: rgba(255, 255, 255, 0.10);
+  --backdrop: rgba(0, 0, 0, 0.62);
+
+  --border: rgba(229, 231, 235, 0.12);
+  --border-subtle: rgba(229, 231, 235, 0.07);
+  --border-strong: rgba(229, 231, 235, 0.24);
+
+  --text-primary: #f3f4f6;
+  --text-secondary: #b5bcc7;
+  --text-muted: #8b95a5;
+  --text-inverse: #111317;
+
+  --pass: #34d399;
+  --pass-soft: rgba(52, 211, 153, 0.14);
+  --pass-border: rgba(52, 211, 153, 0.34);
+  --pass-ink: #052e22;
+
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --warn-border: rgba(251, 191, 36, 0.34);
+  --warn-ink: #332100;
+
+  --fail: #f87171;
+  --fail-soft: rgba(248, 113, 113, 0.15);
+  --fail-border: rgba(248, 113, 113, 0.36);
+  --fail-ink: #3d0909;
+
+  --heat-0: rgba(255, 255, 255, 0.06);
+  --heat-1: rgba(203, 213, 225, 0.22);
+  --heat-2: rgba(203, 213, 225, 0.42);
+  --heat-3: rgba(203, 213, 225, 0.66);
+  --heat-4: #e5e7eb;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.46);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.56);
+  --shadow-focus: 0 0 0 3px rgba(229, 231, 235, 0.28);
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme="dark"] {
+    --border: currentColor;
+    --border-strong: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

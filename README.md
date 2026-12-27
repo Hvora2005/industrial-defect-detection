@@ -178,7 +178,17 @@ python training/train.py --epochs 60 --imgsz 256 --batch 16 --device cpu
 
 ## Usage
 
+On Windows, double-click `start.bat` from the project folder. It detects the
+current LAN IP, creates a matching local HTTPS certificate, and starts the
+server. Keep the window open while using the app. To connect a phone, put it
+on the same Wi-Fi, find the laptop's current IPv4 address with `ipconfig`, and
+open `https://<laptop-ip>:8000`. Accept the self-signed certificate warning.
+Run `start.bat` again after changing networks or restarting with a different IP.
+
+For manual startup, generate a certificate and then run:
+
 ```powershell
+python backend/generate_cert.py
 cd backend
 python -m uvicorn main:app --host 0.0.0.0 --port 8000 --ssl-keyfile certs\key.pem --ssl-certfile certs\cert.pem
 ```

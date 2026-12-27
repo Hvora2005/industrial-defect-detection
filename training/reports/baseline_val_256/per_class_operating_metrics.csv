@@ -1,0 +1,7 @@
+class,tp,fp,fn,precision_at_operating_point,recall_at_operating_point
+crazing,30,24,95,0.555556,0.24
+inclusion,180,123,45,0.594059,0.8
+patches,166,55,8,0.751131,0.954023
+pitted_surface,64,22,13,0.744186,0.831169
+rolled-in_scale,72,48,51,0.6,0.585366
+scratches,103,70,10,0.595376,0.911504

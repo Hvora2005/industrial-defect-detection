@@ -1,0 +1,48 @@
+# First improvement experiment: preserve the original architecture, 60-epoch
+# budget and pretrained weights while testing detail retention and realistic
+# surface-image augmentation. This does not alter any dataset file or split.
+name: exp01_conservative_320
+description: >-
+  YOLO11n at 320 px with restrained photometric and geometry augmentation.
+  Intended to improve weak low-contrast/mid-sized defects without synthetic
+  cut-and-paste artifacts or orientation-changing transforms.
+model: yolo11n.pt
+epochs: 60
+imgsz: 320
+batch: 8
+device: cpu
+patience: 15
+optimizer: auto
+seed: 0
+workers: 0
+
+# Keep Ultralytics' baseline optimization and loss weights, so this experiment
+# isolates resolution plus augmentation policy.
+lr0: 0.01
+lrf: 0.01
+box: 7.5
+cls: 0.5
+dfl: 1.5
+
+# NEU-DET inputs are grayscale: hue/saturation shifts are meaningless. Mild
+# brightness variability models illumination changes; no rotation, shear or
+# perspective is introduced because those distort material texture geometry.
+hsv_h: 0.0
+hsv_s: 0.0
+hsv_v: 0.12
+degrees: 0.0
+translate: 0.05
+scale: 0.20
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.0
+
+# Avoid artificial occlusion and multi-image composites for surface defects.
+mosaic: 0.25
+close_mosaic: 15
+mixup: 0.0
+cutmix: 0.0
+copy_paste: 0.0
+erasing: 0.0
+auto_augment: null

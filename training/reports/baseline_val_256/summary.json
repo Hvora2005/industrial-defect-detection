@@ -1,0 +1,64 @@
+{
+  "model": "C:\\Users\\hemin\\industrial-defect-detection\\model\\best.pt",
+  "split": "val",
+  "images": 354,
+  "imgsz": 256,
+  "confidence_threshold": 0.25,
+  "match_iou_threshold": 0.5,
+  "nms_iou_threshold": 0.7,
+  "false_positives": 340,
+  "false_negatives": 220,
+  "class_confusions": 2,
+  "elapsed_seconds": 20.612,
+  "images_per_second_end_to_end": 17.174,
+  "per_class": [
+    {
+      "class": "crazing",
+      "tp": 30,
+      "fp": 24,
+      "fn": 95,
+      "precision_at_operating_point": 0.555556,
+      "recall_at_operating_point": 0.24
+    },
+    {
+      "class": "inclusion",
+      "tp": 180,
+      "fp": 123,
+      "fn": 45,
+      "precision_at_operating_point": 0.594059,
+      "recall_at_operating_point": 0.8
+    },
+    {
+      "class": "patches",
+      "tp": 166,
+      "fp": 55,
+      "fn": 8,
+      "precision_at_operating_point": 0.751131,
+      "recall_at_operating_point": 0.954023
+    },
+    {
+      "class": "pitted_surface",
+      "tp": 64,
+      "fp": 22,
+      "fn": 13,
+      "precision_at_operating_point": 0.744186,
+      "recall_at_operating_point": 0.831169
+    },
+    {
+      "class": "rolled-in_scale",
+      "tp": 72,
+      "fp": 48,
+      "fn": 51,
+      "precision_at_operating_point": 0.6,
+      "recall_at_operating_point": 0.585366
+    },
+    {
+      "class": "scratches",
+      "tp": 103,
+      "fp": 70,
+      "fn": 10,
+      "precision_at_operating_point": 0.595376,
+      "recall_at_operating_point": 0.911504
+    }
+  ]
+}

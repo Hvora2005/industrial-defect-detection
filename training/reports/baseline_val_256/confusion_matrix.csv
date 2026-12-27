@@ -1,0 +1,8 @@
+actual\predicted,crazing,inclusion,patches,pitted_surface,rolled-in_scale,scratches,background
+crazing,30,0,0,0,0,0,95
+inclusion,0,180,0,0,0,0,45
+patches,0,0,166,0,0,0,8
+pitted_surface,0,0,2,64,0,0,11
+rolled-in_scale,0,0,0,0,72,0,51
+scratches,0,0,0,0,0,103,10
+background,24,123,53,22,48,70,0

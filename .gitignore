@@ -6,6 +6,8 @@ __pycache__/
 # Dataset (too large for git — document download steps instead)
 dataset/
 !dataset/.gitkeep
+dataset_cleaned_train_only/
+dataset_gc10/
 
 # Trained models / weights (large binary files)
 model/*.pt
@@ -13,6 +15,7 @@ model/*.pt
 runs/
 training/runs/
 yolo11n.pt
+yolo11m.pt
 
 # Outputs
 outputs/*
@@ -20,6 +23,7 @@ outputs/*
 
 # Env / secrets
 .env
+.secrets/
 backend/certs/
 
 # OS
